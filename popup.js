@@ -1,17 +1,12 @@
 {
   let { tabs } = chrome;
-  
   onkeyup = e => e.keyCode === 13 && tabs.query({ active: !0, currentWindow: !0 }, ts => {
-    let count = document.body.lastChild.value;
-    if (!count)
-      return close();
-
     let tab = ts[0];
-    let { groupId, url } = tab;
-    let result = /(?<!%[0-9A-Fa-f]{0,2})\d+(?!.*?(?<!%[0-9A-Fa-f]{0,2})\d)/.exec(url);
-    if (!result)
+    let { url, groupId } = tab; 
+    let result;
+    let count = document.body.lastChild.value;
+    if (!count || !(result = /(?<!%[0-9A-Fa-f]{0,2})\d+(?!.*?(?<!%[0-9A-Fa-f]{0,2})\d)/.exec(url)))
       return close();
-
     let n = result[0];
     let nLen = n.length;
     let isZeroStart = n[0] === "0";
@@ -19,9 +14,7 @@
     let s0 = url.slice(0, i);
     let s1 = url.slice(i + nLen);
     let index = tab.index;
-    let add = (count = +count) > 0
-      ? 1
-      : (count = -count, -1);
+    let add = (count = +count) > 0 ? 1 : (count = -count, -1);
     let promises = [tab];
     n = +n;
     i = 0;
@@ -33,7 +26,6 @@
       })),
       n && ++i < count
     );
-
     Promise.all(promises).then(tabIds => {
       i = tabIds.length;
       while (i)
