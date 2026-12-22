@@ -33,14 +33,15 @@
       groupId < 0
         ? close(tabs.group({ tabIds }))
         : tabs.query({ groupId }, tabsInGroup =>
-            close(tabs.group(
-              add > 0 && tabsInGroup.at(-1).active
-                ? { groupId, tabIds: tabIds.concat(tabsInGroup.map(v => v.id)) }
-                : add < 0 && tabsInGroup[0].active
-                  ? { groupId, tabIds: tabsInGroup.map(v => v.id).concat(tabIds) }
-                  : { tabIds }
-            ))
-          )
+            close(
+              tabs.group({
+                groupId,
+                tabIds: add < 0
+                  ? tabsInGroup.map(v => v.id).concat(tabIds)
+                  : tabIds.concat(tabsInGroup.map(v => v.id))
+              })
+            )
+          );
     });
   });
 }
